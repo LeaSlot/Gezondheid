@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Gezondheid</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+</head>
+
+<body>
+    <header>
+        <div class="heading">Dag <span id="daycount"></span></div>
+        <button class="menu" onclick="showmenu()">
+            <i class="fa fa-bars"></i>
+        </button>
+        <div class="menuitems" id="menulinks">
+            <a href="home.html">Home</a>
+            <a href="oefeningen.html">Oefeningen</a>
+            <a href="overzichten.html" class="active">Overzichten</a>
+        </div>
+    </header>
+
+    dit is Overzichten
+
+</body>
+
+
+<script>
+    let daycount = 1;
+    document.getElementById("daycount").textContent = daycount;
+
+    function showmenu() {
+        var x = document.getElementById("menulinks");
+        if (x.style.display === "flex") {
+            x.style.display = "none";
+        } else {
+            x.style.display = "flex";
+        }
+    }
+</script>

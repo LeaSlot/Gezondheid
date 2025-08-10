@@ -1,0 +1,129 @@
+:root {
+    --headerblue: #0091AD;
+    --textblue: #DBE4EE;
+    --goodgreen: #6EEB83;
+    --okayorange: #FF7518;
+    --badred: #A4031F;
+}
+
+
+
+
+body {
+    margin: 0px;
+    background-color: var(--backgroundblue);
+}
+
+header {
+    display: flex;
+    top: 0px;
+    height: 144px;
+    background-color: var(--headerblue);
+}
+
+.heading {
+    position: absolute;
+    left: 48px;
+    top: 48px;
+    font-size: 48px;
+    font-family: Arial;
+    color: var(--textblue);
+    font-weight: bold;
+}
+
+.menu {
+    position: absolute;
+    top: 48px;
+    right: 48px;
+    background-color: var(--headerblue);
+    border: none;
+}
+
+.menu i {
+    font-size: 48px;
+    color: var(--textblue);
+}
+
+.menuitems {
+    background-color: var(--headerblue);
+    display: none;
+    flex-direction: column;
+    position: absolute;
+    top: 144px;
+    right: 0px;
+}
+
+.menuitems a {
+    font-size: 36px;
+    font-family: Arial;
+    margin: 24px 48px;
+    text-decoration: none;
+    color: var(--textblue);
+}
+
+.menuitems .active {
+    text-decoration: underline;
+}
+
+.twoitemblock {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: 48px;
+    gap: 48px;
+}
+
+.oneitemblock {
+    margin: 48px;
+    height: fit-content;
+    padding: 48px;
+    border-radius: 25px;
+}
+
+.itemblock {
+    height: fit-content;
+    padding: 48px;
+    border-radius: 25px;
+}
+
+.itemtext {
+    color: white;
+    font-size: 24px;
+    font-family: Arial;
+}
+
+.box {
+    float: right;
+    height: 24px;
+    width: 24px;
+    accent-color: var(--headerblue);
+}
+
+.clickbox {
+    float: right;
+    padding: 3px 12px;
+    background-color: var(--headerblue);
+    border-radius: 24px;
+    font-size: 18px;
+    color: white;
+    font-family: Arial;
+}
+
+.inputtime {
+    background-color: var(--headerblue);
+}
+
+.showtime {
+    display: none;
+}
+
+.badred {
+    background-color: var(--badred);
+}
+
+.okayorange {
+    background-color: var(--okayorange);
+}
+
+.goodgreen {
+    background-color: var(--goodgreen);
+}
