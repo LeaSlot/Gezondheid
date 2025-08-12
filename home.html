@@ -10,7 +10,7 @@
 
 <body>
     <header>
-        <div class="heading">Dag <span id="daycount"></span></div>
+        <div class="heading"><span id="date"></span></div>
         <button class="menu" onclick="showmenu()">
             <i class="fa fa-bars"></i>
         </button>
@@ -37,17 +37,20 @@
     <div class="oneitemblock" id="drinkdiv">
         <span class="itemtext">Drinken: </span><span id="drinkclickcount" class="itemtext">0</span> <span
             class="itemtext">mL</span>
-        <button onclick="drinkcounter(); changedrinkdiv()" class="clickbox"> +250mL </button>
+        <button onclick="drinkcounterplus()" class="clickbox"> +250mL </button>
+        <button onclick="drinkcounterminus()" class="clickbox"> -250mL </button>
     </div>
 
     <div class="twoitemblock">
         <div class="itemblock" id="mealdiv">
             <span class="itemtext">Maaltijden: </span><span id="mealclickcount" class="itemtext">0</span>
-            <button onclick="mealcounter(); changemealdiv()" class="clickbox"> +1 </button>
+            <button onclick="mealcounterplus()" class="clickbox"> +1 </button>
+            <button onclick="mealcounterminus()" class="clickbox"> -1 </button>
         </div>
         <div class="itemblock" id="snackdiv">
             <span class="itemtext">Lekkers: </span><span id="snackclickcount" class="itemtext">0</span>
-            <button onclick="snackcounter(); changesnackdiv()" class="clickbox"> +1 </button>
+            <button onclick="snackcounterplus()" class="clickbox"> +1 </button>
+            <button onclick="snackcounterminus()" class="clickbox"> -1 </button>
         </div>
     </div>
 
@@ -58,179 +61,259 @@
         <input type="checkbox" class="box" onclick="changetimediv()">
     </div>
     <div class="oneitemblock showtime" id="showtimediv">
-        <span class="itemtext" id="totaltime"></span> <span class="itemtext"> uur geslapen</span>
+        <span class="itemtext" id="totaltime"></span> <span class="itemtext">geslapen</span>
     </div>
 
-</body>
+    <script type="module">
+        import { getCurrentDay, updateDay, getDayIdByDate, addDay } from "./firebase.js";
 
+        let daycount = 1;
+        let drinkcount = 0;
+        let mealcount = 0;
+        let snackcount = 0;
+        let exercise = false;
+        let walk1 = false;
+        let walk2 = false;
+        let totaltime = 0;
 
-<script>
-    let daycount = 1;
-    let drinkcount = 0;
-    let mealcount = 0;
-    let snackcount = 0;
+        const today = new Date();
+        const options = { weekday: "long", year: "numeric", month: "long", day: "numeric", timeZone: "Europe/Amsterdam" };
+        let date = today.toLocaleDateString("nl-NL", options);
+        date = date.charAt(0).toUpperCase() + date.slice(1);
+        document.getElementById("date").textContent = date;
 
-    changeexercisediv()
-    changewalkdiv();
-    changedrinkdiv();
-    changemealdiv();
-    changesnackdiv();
+        const day = String(today.getDate()).padStart(2, "0");
+        const month = String(today.getMonth() + 1).padStart(2, "0");
+        const year = today.getFullYear();
+        const formattedDate = `${day}-${month}-${year}`;
 
-    document.getElementById("daycount").textContent = daycount;
+        let dayId = await getDayIdByDate(formattedDate);
 
-    function showmenu() {
-        var x = document.getElementById("menulinks");
-        if (x.style.display === "flex") {
-            x.style.display = "none";
-        } else {
-            x.style.display = "flex";
-        }
-    }
-
-
-
-    function drinkcounter() {
-        drinkcount += 250;
-        document.getElementById("drinkclickcount").textContent = drinkcount;
-    }
-
-    function mealcounter() {
-        mealcount += 1;
-        document.getElementById("mealclickcount").textContent = mealcount;
-    }
-
-    function snackcounter() {
-        snackcount += 1;
-        document.getElementById("snackclickcount").textContent = snackcount;
-    }
-
-    function changeexercisediv() {
-        let colorclass = "";
-
-        const checkbox = document.getElementById("exercisecheckbox");
-
-        if (checkbox.checked) {
-            colorclass = "goodgreen";
-        }
-        else {
-            colorclass = "badred";
+        if (!dayId) {
+            const newDayRef = await addDay({ date: formattedDate });
+            dayId = newDayRef.id;
         }
 
-        const div = document.getElementById("exercisediv");
-        div.classList.remove("goodgreen", "okayorange", "badred");
-        div.classList.add(colorclass);
-    }
+        async function fillDayInputs() {
+            const dayData = await getCurrentDay(dayId);
+            if (!dayData) return;
 
-    function changewalkdiv() {
-        let colorclass = "";
+            if (typeof dayData.exercise !== undefined) {
+                document.getElementById("exercisecheckbox").checked = dayData.exercise;
+                exercise = dayData.exercise;
+                changeexercisediv();
+            }
 
-        const checkbox1 = document.getElementById("walkcheckbox1");
-        const checkbox2 = document.getElementById("walkcheckbox2");
-        var numberchecked = 0
+            if (typeof dayData.walk1 !== undefined) {
+                document.getElementById("walkcheckbox1").checked = dayData.walk1;
+                walk1 = dayData.walk1;
+                changewalkdiv();
+            }
 
-        if (checkbox1.checked) {
-            numberchecked += 1;
-        }
-        if (checkbox2.checked) {
-            numberchecked += 1;
-        }
+            if (typeof dayData.walk2 !== undefined) {
+                document.getElementById("walkcheckbox2").checked = dayData.walk2;
+                walk2 = dayData.walk2;
+                changewalkdiv();
+            }
 
-        if (numberchecked == 2) {
-            colorclass = "goodgreen";
-        }
-        else if (numberchecked == 1) {
-            colorclass = "okayorange";
-        }
-        else {
-            colorclass = "badred";
-        }
+            if (typeof dayData.drinkcount !== undefined) {
+                drinkcount = dayData.drinkcount;
+                document.getElementById("drinkclickcount").textContent = drinkcount;
+                changedrinkdiv();
+            }
 
-        const div = document.getElementById("walkdiv");
-        div.classList.remove("goodgreen", "okayorange", "badred");
-        div.classList.add(colorclass);
-    }
+            if (typeof dayData.mealcount !== undefined) {
+                mealcount = dayData.mealcount;
+                document.getElementById("mealclickcount").textContent = mealcount;
+                changemealdiv();
+            }
 
+            if (typeof dayData.snackcount !== undefined) {
+                snackcount = dayData.snackcount;
+                document.getElementById("snackclickcount").textContent = snackcount;
+                changesnackdiv();
+            }
 
-    function changedrinkdiv() {
-        let colorclass = "";
+            if (dayData.sleep !== "") {
+                totaltime = dayData.sleep;
 
-        if (drinkcount > 1749) {
-            colorclass = "goodgreen";
-        }
-        else if (drinkcount > 1249) {
-            colorclass = "okayorange";
-        }
-        else {
-            colorclass = "badred";
-        }
+                const hours = Math.floor(totaltime);
+                const minutes = Math.round((totaltime - hours) * 60);
 
-        const div = document.getElementById("drinkdiv");
-        div.classList.remove("goodgreen", "okayorange", "badred");
-        div.classList.add(colorclass);
-    }
+                document.getElementById("totaltime").textContent =
+                    `${hours} uur${minutes ? ` en ${minutes} minuten` : ""}`;
 
-    function changemealdiv() {
-        let colorclass = "";
+                document.getElementById("inputtimediv").style.display = "none";
+                document.getElementById("showtimediv").style.display = "block";
 
-        if (mealcount == 3) {
-            colorclass = "goodgreen";
-        }
-        else if (mealcount == 2) {
-            colorclass = "okayorange";
-        }
-        else {
-            colorclass = "badred";
+                let colorClass = totaltime > 8 ? "goodgreen"
+                    : totaltime > 6 ? "okayorange"
+                        : "badred";
+                const showTimeDiv = document.getElementById("showtimediv");
+                showTimeDiv.classList.remove("goodgreen", "okayorange", "badred");
+                showTimeDiv.classList.add(colorClass);
+            }
         }
 
-        const div = document.getElementById("mealdiv");
-        div.classList.remove("goodgreen", "okayorange", "badred");
-        div.classList.add(colorclass);
-    }
-
-    function changesnackdiv() {
-        let colorclass = "";
-
-        if (snackcount < 2) {
-            colorclass = "goodgreen";
-        }
-        else if (snackcount == 2) {
-            colorclass = "okayorange";
-        }
-        else {
-            colorclass = "badred";
+        // Menu toggle
+        function showmenu() {
+            const x = document.getElementById("menulinks");
+            x.style.display = (x.style.display === "flex") ? "none" : "flex";
         }
 
-        const div = document.getElementById("snackdiv");
-        div.classList.remove("goodgreen", "okayorange", "badred");
-        div.classList.add(colorclass);
-    }
-
-    function changetimediv() {
-        const begintime = document.getElementById("begintime");
-        const endtime = document.getElementById("endtime");
-        const betweentime = document.getElementById("betweentime");
-
-        const totaltime = endtime - begintime;
-
-        var x = document.getElementById("inputtimediv");
-        x.style.display = "none";
-        var y = document.getElementById("showtimediv");
-        y.style.display = "block";
-
-        let colorclass = "";
-
-        if (totaltime > 8) {
-            colorclass = "goodgreen";
-        }
-        else if (totaltime >6) {
-            colorclass = "okayorange";
-        }
-        else {
-            colorclass = "badred";
+        // Counters
+        function drinkcounterplus() {
+            drinkcount += 250;
+            document.getElementById("drinkclickcount").textContent = drinkcount;
+            changedrinkdiv();
+            updateDay(dayId, { drinkcount });
         }
 
-        const div = document.getElementById("showtimediv");
-        div.classList.add(colorclass);
-    }
+        function drinkcounterminus() {
+            drinkcount -= 250;
+            document.getElementById("drinkclickcount").textContent = drinkcount;
+            changedrinkdiv();
+            updateDay(dayId, { drinkcount });
+        }
 
-</script>
+        function mealcounterplus() {
+            mealcount += 1;
+            document.getElementById("mealclickcount").textContent = mealcount;
+            changemealdiv();
+            updateDay(dayId, { mealcount });
+        }
+
+        function mealcounterminus() {
+            mealcount -= 1;
+            document.getElementById("mealclickcount").textContent = mealcount;
+            changemealdiv();
+            updateDay(dayId, { mealcount });
+        }
+
+        function snackcounterplus() {
+            snackcount += 1;
+            document.getElementById("snackclickcount").textContent = snackcount;
+            changesnackdiv();
+            updateDay(dayId, { snackcount });
+        }
+
+        function snackcounterminus() {
+            snackcount -= 1;
+            document.getElementById("snackclickcount").textContent = snackcount;
+            changesnackdiv();
+            updateDay(dayId, { snackcount });
+        }
+
+        // Color changes
+        function changeexercisediv() {
+            const checkbox = document.getElementById("exercisecheckbox");
+            const colorclass = checkbox.checked ? "goodgreen" : "badred";
+            const div = document.getElementById("exercisediv");
+            div.classList.remove("goodgreen", "okayorange", "badred");
+            div.classList.add(colorclass);
+            updateDay(dayId, { exercise: checkbox.checked });
+        }
+
+        function changewalkdiv() {
+            const checkbox1 = document.getElementById("walkcheckbox1");
+            const checkbox2 = document.getElementById("walkcheckbox2");
+            let numberchecked = (checkbox1.checked ? 1 : 0) + (checkbox2.checked ? 1 : 0);
+
+            let colorclass = numberchecked === 2 ? "goodgreen"
+                : numberchecked === 1 ? "okayorange"
+                    : "badred";
+
+            const div = document.getElementById("walkdiv");
+            div.classList.remove("goodgreen", "okayorange", "badred");
+            div.classList.add(colorclass);
+
+            updateDay(dayId, { walk1: checkbox1.checked, walk2: checkbox2.checked });
+        }
+
+        function changedrinkdiv() {
+            let colorclass = drinkcount > 1749 ? "goodgreen"
+                : drinkcount > 1249 ? "okayorange"
+                    : "badred";
+            const div = document.getElementById("drinkdiv");
+            div.classList.remove("goodgreen", "okayorange", "badred");
+            div.classList.add(colorclass);
+        }
+
+        function changemealdiv() {
+            let colorclass = mealcount === 3 ? "goodgreen"
+                : mealcount === 2 ? "okayorange"
+                    : "badred";
+            const div = document.getElementById("mealdiv");
+            div.classList.remove("goodgreen", "okayorange", "badred");
+            div.classList.add(colorclass);
+        }
+
+        function changesnackdiv() {
+            let colorclass = snackcount < 2 ? "goodgreen"
+                : snackcount === 2 ? "okayorange"
+                    : "badred";
+            const div = document.getElementById("snackdiv");
+            div.classList.remove("goodgreen", "okayorange", "badred");
+            div.classList.add(colorclass);
+        }
+
+        function changetimediv() {
+            const MINUTES_IN_HOUR = 60;
+            const HOURS_IN_DAY = 24;
+
+            const beginTimeValue = document.getElementById("begintime").value;
+            const endTimeValue = document.getElementById("endtime").value;
+            const breakTimeValue = document.getElementById("betweentime").value;
+
+            if (beginTimeValue && endTimeValue && breakTimeValue) {
+                const [beginHour, beginMin] = beginTimeValue.split(":").map(Number);
+                const [endHour, endMin] = endTimeValue.split(":").map(Number);
+
+                let beginMinutes = beginHour * MINUTES_IN_HOUR + beginMin;
+                let endMinutes = endHour * MINUTES_IN_HOUR + endMin;
+
+                if (endMinutes < beginMinutes) {
+                    endMinutes += HOURS_IN_DAY * MINUTES_IN_HOUR;
+                }
+
+                const breakMinutes = parseInt(breakTimeValue) || 0;
+                let totalMinutes = endMinutes - beginMinutes - breakMinutes;
+                let hours = Math.floor(totalMinutes / MINUTES_IN_HOUR);
+                let minutes = totalMinutes % MINUTES_IN_HOUR;
+
+                document.getElementById("totaltime").textContent =
+                    `${hours} uur${minutes ? ` en ${minutes} minuten` : ""}`;
+
+                document.getElementById("inputtimediv").style.display = "none";
+                document.getElementById("showtimediv").style.display = "block";
+
+                let totalHours = hours + minutes / MINUTES_IN_HOUR;
+                let colorClass = totalHours > 8 ? "goodgreen"
+                    : totalHours > 6 ? "okayorange"
+                        : "badred";
+
+                const showTimeDiv = document.getElementById("showtimediv");
+                showTimeDiv.classList.remove("goodgreen", "okayorange", "badred");
+                showTimeDiv.classList.add(colorClass);
+
+                updateDay(dayId, { sleep: totalHours, awake: breakMinutes });
+            }
+        }
+
+        // Globale functies voor HTML onclick
+        window.showmenu = showmenu;
+        window.drinkcounterplus = drinkcounterplus;
+        window.drinkcounterminus = drinkcounterminus;
+        window.mealcounterplus = mealcounterplus;
+        window.mealcounterminus = mealcounterminus;
+        window.snackcounterplus = snackcounterplus;
+        window.snackcounterminus = snackcounterminus;
+        window.changeexercisediv = changeexercisediv;
+        window.changewalkdiv = changewalkdiv;
+        window.changedrinkdiv = changedrinkdiv;
+        window.changemealdiv = changemealdiv;
+        window.changesnackdiv = changesnackdiv;
+        window.changetimediv = changetimediv;
+
+        fillDayInputs();
+    </script>
